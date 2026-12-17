@@ -1,0 +1,21 @@
+FROM c05-inference:v1.0.0
+
+# Instalacion de dependencias de pruebas
+USER root
+
+COPY requirements-test.txt ./
+
+RUN python -m pip install -r requirements-test.txt \
+    && python -m pip check
+
+# Incorporacion del servicio de entrenamiento
+COPY training/ ./training/
+
+# Incorporacion de las pruebas automatizadas
+COPY tests/ ./tests/
+
+# Ejecucion sin privilegios de administrador
+USER appuser
+
+# Ejecucion integral de las pruebas
+CMD ["python", "-m", "pytest", "tests/", "-v", "-p", "no:cacheprovider"]

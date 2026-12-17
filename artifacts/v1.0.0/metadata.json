@@ -1,0 +1,72 @@
+{
+    "model_name": "C05",
+    "model_version": "v1.0.0",
+    "algorithm": "IsolationForest",
+    "metadata_created_at": "2026-12-08T15:00:22.382398+00:00",
+    "learning_type": "unsupervised",
+    "timezone": "Europe/Prague",
+    "temporal_resolution": "1_hour",
+    "normalization": {
+        "method": "institution_hour_of_week_median",
+        "transformation": "Normal",
+        "institutions": 30,
+        "profiles": 5040,
+        "hours_per_week": 168
+    },
+    "features": [
+        "n_bytes_norm_temporal",
+        "n_packets_norm_temporal",
+        "n_flows_norm_temporal"
+    ],
+    "hyperparameters": {
+        "bootstrap": false,
+        "contamination": "auto",
+        "max_features": 1.0,
+        "max_samples": 256,
+        "n_estimators": 100,
+        "n_jobs": 4,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "classification": {
+        "score_method": "-score_samples",
+        "threshold": 0.5499799204092015,
+        "reference_contamination": 0.05,
+        "anomaly_condition": "score > threshold"
+    },
+    "training": {
+        "observations": 141086,
+        "fit_time_seconds": 0.30298860000038985,
+        "device": "CPU"
+    },
+    "validation_metrics": {
+        "precision": 0.20386904761904762,
+        "recall": 0.48928571428571427,
+        "f1": 0.28781512605042014,
+        "fpr_aparente": 0.05460669569951007,
+        "events_detected": 92,
+        "events_total": 120,
+        "event_detection_rate": 0.7666666666666667,
+        "evaluation_type": "synthetic_anomalies"
+    },
+    "dependencies": {
+        "python": "3.14.10",
+        "scikit-learn": "1.9.1",
+        "pandas": "3.1.2",
+        "numpy": "2.5.5",
+        "joblib": "1.6.0"
+    },
+    "artifacts": {
+        "model": {
+            "filename": "model.joblib",
+            "size_bytes": 633069,
+            "sha256": "8208712f6c10310281feb4dbaede10cd8025f67fc30a3237523ad15e1fd78e35"
+        },
+        "profiles": {
+            "filename": "profiles.csv",
+            "size_bytes": 177357,
+            "sha256": "f98cb4d59d1039c80317d1be9ad92fc5849773fb99a0aee7ea753ec42d0f2232"
+        }
+    }
+}

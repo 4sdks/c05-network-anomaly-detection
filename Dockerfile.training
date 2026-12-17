@@ -1,0 +1,32 @@
+FROM python:3.14.11-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+
+# Configuracion del entorno Python
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Directorio de trabajo
+WORKDIR /app
+
+# Instalacion de dependencias
+COPY requirements-common.txt ./
+
+RUN python -m pip install -r requirements-common.txt \
+    && python -m pip check
+
+# Incorporacion del codigo fuente
+COPY training/ ./training/
+COPY database/ ./database/
+
+# Creacion de usuario sin privilegios
+RUN groupadd --gid 10001 appuser \
+    && useradd --uid 10001 --gid 10001 --no-create-home appuser \
+    && mkdir -p /app/artifacts /app/resultados \
+    && chown -R appuser:appuser /app/artifacts /app/resultados
+
+USER appuser
+
+# Inicio del servicio de entrenamiento
+ENTRYPOINT ["python", "-m", "training.main"]
+
+CMD ["--help"]

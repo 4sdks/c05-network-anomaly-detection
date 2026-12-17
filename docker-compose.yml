@@ -1,0 +1,89 @@
+services:
+
+  postgres:
+
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+
+    container_name: c05-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  inference:
+
+    image: c05-inference:v1.0.0
+
+    build:
+      context: .
+      dockerfile: Dockerfile.inference
+
+    container_name: c05-inference
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  training:
+
+    image: c05-training:v1.0.0
+
+    build:
+      context: .
+      dockerfile: Dockerfile.training
+
+    profiles:
+      - training
+
+    restart: "no"
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+
+    volumes:
+      - ./resultados:/app/resultados:ro
+      - ./artifacts:/app/artifacts
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+
+  postgres_data:
+    name: c05-postgres-data

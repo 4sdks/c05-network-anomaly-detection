@@ -20,3 +20,38 @@ backend.hcl
 .terraform.lock.hcl
 # Class 1 bind-mount data dir (docker run -v "$PWD/datos:/data").
 datos/
+
+# Trabajo Final Integrador - Modelo C05
+
+# Credenciales y configuraciones locales
+.env.*
+!.env.example
+*.pem
+*.key
+gha-creds-*.json
+
+# Datos y resultados experimentales
+/dataset/
+/modelos/
+/resultados/
+
+# Artefactos: incluir solamente la version activa
+/artifacts/*
+!/artifacts/v1.0.0/
+/artifacts/v1.0.0/*
+!/artifacts/v1.0.0/model.joblib
+!/artifacts/v1.0.0/profiles.csv
+!/artifacts/v1.0.0/metadata.json
+
+# Documentacion local y capturas
+/Entrega.docx
+/capturas para luego usar/
+*.pdf
+
+# Editores de codigo
+.vscode/
+.idea/
+
+# Archivos de errores de Terraform
+crash.log
+crash.*.log

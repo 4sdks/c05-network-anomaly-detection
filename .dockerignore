@@ -1,0 +1,33 @@
+# Entorno virtual
+.venv/
+
+# Archivos temporales de Python
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# Credenciales y configuraciones sensibles
+.env
+.env.*
+!.env.example
+
+# Control de versiones
+.git/
+
+# Dataset original
+dataset/
+
+# Modelos experimentales
+modelos/
+
+# Resultados experimentales
+resultados/
+
+# Documentacion y capturas
+*.docx
+*.pdf
+capturas para luego usar/
+
+# Archivos del editor
+.vscode/
+.idea/

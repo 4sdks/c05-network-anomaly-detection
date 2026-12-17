@@ -1,0 +1,7 @@
+-r requirements-common.txt
+
+fastapi==0.165.2
+uvicorn==0.56.0
+pydantic==2.14.4
+prometheus_client==0.26.0
+psutil==7.2.2

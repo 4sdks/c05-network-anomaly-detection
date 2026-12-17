@@ -5,10 +5,10 @@
 resource "google_artifact_registry_repository" "this" {
   location      = var.region
   repository_id = var.repository_id
-  description   = "Docker images for the catedra repo template (servicio patron, model, pow)."
+  description   = "Docker images for the C05 network anomaly detection services."
   format        = "DOCKER"
 
   labels = {
-    managed_by = "opentofu"
+    managed_by = "terraform"
   }
 }

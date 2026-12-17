@@ -1,0 +1,4 @@
+# Preserve exact bytes of versioned model artifacts.
+artifacts/**/model.joblib binary
+artifacts/**/profiles.csv -text
+artifacts/**/metadata.json -text

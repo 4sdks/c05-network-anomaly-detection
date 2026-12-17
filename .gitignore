@@ -17,7 +17,8 @@ tfplan
 backend.hcl
 # Lock files differ between Terraform and OpenTofu (different registries);
 # the course accepts both tools, so each laptop/CI run generates its own.
-.terraform.lock.hcl
+# Keep Terraform dependency lock files for reproducibility.
+!.terraform.lock.hcl
 # Class 1 bind-mount data dir (docker run -v "$PWD/datos:/data").
 datos/
 

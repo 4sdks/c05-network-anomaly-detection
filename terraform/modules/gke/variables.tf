@@ -43,3 +43,9 @@ variable "max_node_count" {
   type        = number
   default     = 3
 }
+
+variable "node_service_account" {
+  description = "Service account used by GKE nodes."
+  type        = string
+  default     = null
+}

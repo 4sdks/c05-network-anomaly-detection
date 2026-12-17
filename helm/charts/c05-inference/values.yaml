@@ -1,0 +1,43 @@
+replicaCount: 1
+
+image:
+  repository: us-central1-docker.pkg.dev/unlu-ia-castellon/c05-models/c05-inference
+  tag: "v1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+postgres:
+  host: c05-postgres
+  port: "5432"
+  existingSecret: c05-postgres-secret
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "256Mi"
+  limits:
+    cpu: "1000m"
+    memory: "512Mi"
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+probes:
+  startup:
+    path: /healthz
+    periodSeconds: 5
+    failureThreshold: 30
+  readiness:
+    path: /readyz
+    periodSeconds: 10
+    timeoutSeconds: 5
+  liveness:
+    path: /healthz
+    periodSeconds: 10
+    timeoutSeconds: 5

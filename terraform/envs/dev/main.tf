@@ -61,4 +61,11 @@ module "gke" {
   node_count     = 2
   min_node_count = 2
   max_node_count = 2
+
+  node_service_account = google_service_account.gke_nodes[0].email
+
+  depends_on = [
+    google_project_iam_member.gke_nodes_role,
+    google_artifact_registry_repository_iam_member.gke_nodes_reader
+  ]
 }

@@ -12,6 +12,10 @@ resource "google_container_cluster" "this" {
   remove_default_node_pool = true
   initial_node_count       = 1
 
+  node_config {
+    service_account = var.node_service_account
+  }
+
   network    = var.network_id
   subnetwork = var.subnetwork_id
 
@@ -31,9 +35,10 @@ resource "google_container_node_pool" "primary" {
   node_count = var.node_count
 
   node_config {
-    machine_type = var.machine_type
-    disk_size_gb = 30
-    disk_type    = "pd-standard"
+    machine_type    = var.machine_type
+    disk_size_gb    = 30
+    disk_type       = "pd-standard"
+    service_account = var.node_service_account
 
     oauth_scopes = [
       "https://www.googleapis.com/auth/cloud-platform",
@@ -41,7 +46,7 @@ resource "google_container_node_pool" "primary" {
 
     labels = {
       environment = var.environment
-      managed_by  = "opentofu"
+      managed_by  = "terraform"
     }
   }
 

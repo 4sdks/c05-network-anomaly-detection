@@ -1,0 +1,6 @@
+apiVersion: v2
+name: c05-inference
+description: Servicio de inferencia para la detección de anomalías en el tráfico de redes de telecomunicaciones.
+type: application
+version: 0.1.0
+appVersion: "v1.0.0"

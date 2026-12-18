@@ -1,0 +1,167 @@
+name: C05 - CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c05-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AR_BASE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.AR_REPOSITORY }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+
+  test:
+    name: Tests and validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build inference image
+        run: |
+          docker build -f Dockerfile.inference \
+            -t c05-inference:v1.0.0 .
+
+      - name: Build training image
+        run: |
+          docker build -f Dockerfile.training \
+            -t c05-training:v1.0.0 .
+
+      - name: Build test image
+        run: |
+          docker build -f Dockerfile.test \
+            -t c05-test:v1.0.0 .
+
+      - name: Run automated tests
+        run: |
+          docker run --rm --network none c05-test:v1.0.0
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v4.3.3'
+
+      - name: Validate Helm Chart
+        run: |
+          helm lint helm/charts/c05-inference
+          helm template c05-inference helm/charts/c05-inference \
+            --namespace c05 > /tmp/c05-manifests.yaml
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.16.6'
+
+      - name: Validate Terraform configuration
+        working-directory: terraform/envs/dev
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  publish:
+    name: Publish Docker images
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build inference image
+        run: |
+          docker build -f Dockerfile.inference \
+            -t "$AR_BASE/c05-inference:$IMAGE_TAG" .
+
+      - name: Build training image
+        run: |
+          docker build -f Dockerfile.training \
+            -t "$AR_BASE/c05-training:$IMAGE_TAG" .
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.CI_WRITER_SA }}
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker authentication
+        run: |
+          gcloud auth configure-docker \
+            "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+
+      - name: Publish versioned images
+        run: |
+          docker push "$AR_BASE/c05-inference:$IMAGE_TAG"
+          docker push "$AR_BASE/c05-training:$IMAGE_TAG"
+
+  deploy:
+    name: Deploy inference to GKE
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.CI_DEPLOYER_SA }}
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          cluster_name: ${{ vars.GKE_CLUSTER }}
+          location: ${{ vars.GCP_ZONE }}
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v4.3.3'
+
+      - name: Deploy inference service
+        run: |
+          helm upgrade --install c05-inference \
+            helm/charts/c05-inference \
+            --namespace "${{ vars.GKE_NAMESPACE }}" \
+            --set image.repository="$AR_BASE/c05-inference" \
+            --set-string image.tag="$IMAGE_TAG" \
+            --wait --timeout 5m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/c05-inference \
+            -n "${{ vars.GKE_NAMESPACE }}" --timeout=300s
+
+          kubectl get deployments,pods,svc,hpa \
+            -n "${{ vars.GKE_NAMESPACE }}"
+
+          helm history c05-inference \
+            -n "${{ vars.GKE_NAMESPACE }}"

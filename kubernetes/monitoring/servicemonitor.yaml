@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: c05-inference
+  namespace: monitoring
+  labels:
+    release: c05-monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - c05
+  selector:
+    matchLabels:
+      app: c05-inference
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: c05-model-alerts
+  namespace: monitoring
+  labels:
+    release: c05-monitoring
+spec:
+  groups:
+    - name: c05-model.rules
+      rules:
+        - alert: C05HighAnomalyRate
+          expr: |
+            (
+              sum(increase(model_predictions_total{job="c05-inference",classification="anomaly"}[1h]))
+              /
+              sum(increase(model_predictions_total{job="c05-inference"}[1h]))
+            ) > 0.15
+            and
+            sum(increase(model_predictions_total{job="c05-inference"}[1h])) >= 20
+          for: 10m
+          labels:
+            severity: warning
+            component: c05-inference
+          annotations:
+            summary: "Porcentaje elevado de anomalias en C05"
+            description: "La proporcion de predicciones anomalas supera el 15% durante 10 minutos, con al menos 20 predicciones en la ultima hora. Revisar el comportamiento del trafico y el modelo."

@@ -56,3 +56,6 @@ gha-creds-*.json
 # Archivos de errores de Terraform
 crash.log
 crash.*.log
+
+# Planes de ejecucion de Terraform
+*.tfplan

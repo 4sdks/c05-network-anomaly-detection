@@ -337,4 +337,33 @@ Anomalía estadística no equivale a congestión, corte o ataque. Datos faltante
 - [Scikit-learn](https://scikit-learn.org/), [FastAPI](https://fastapi.tiangolo.com/), [PostgreSQL](https://www.postgresql.org/docs/), [Terraform](https://developer.hashicorp.com/terraform/docs), [GKE](https://cloud.google.com/kubernetes-engine/docs), [Prometheus](https://prometheus.io/docs/), [Grafana](https://grafana.com/docs/).
 - [Template de la cátedra](https://github.com/dpetrocelli/infra-cloud-template).
 
-Los resultados indicados corresponden a las pruebas realizadas durante el TFI. La reproducción desde un clon limpio de esta versión del repositorio aún debe verificarse; los comandos de reprovisionamiento en una cuenta GCP diferente son una guía de adaptación, no una ejecución adicional comprobada.
+Los resultados indicados corresponden a las pruebas realizadas durante el TFI.
+
+Validación adicional de reproducibilidad
+
+El 20 de diciembre de 2026 se realizó una validación independiente a partir de un clon limpio del repositorio público, correspondiente al commit 61d5831.
+
+Para evitar interferencias con el entorno original, se utilizaron archivos complementarios de configuración de Docker Compose y del Dockerfile de pruebas, sin modificar el código fuente, los artefactos del modelo ni las pruebas automatizadas.
+
+| Componente evaluado | Resultado |
+|---|---|
+| Clonación y verificación del repositorio | Correcto |
+| Reconstrucción de la imagen de inferencia | Correcto |
+| Creación independiente de PostgreSQL | Correcto |
+| Inicialización del esquema SQL | 4 tablas y 8 índices explícitos |
+| Registro del modelo v1.0.0 | Correcto |
+| Endpoints `/healthz` y `/readyz` | Operativos |
+| Predicción de tráfico normal | Score: 0.3335265533404171 |
+| Predicción de tráfico anómalo | Score: 0.6885854199888412 |
+| Persistencia de predicciones | Correcto |
+| Exposición de métricas | Correcto |
+| Reconstrucción de la imagen de entrenamiento | Correcto |
+| Pruebas automatizadas sin acceso a la red | 59 de 59 aprobadas en 3,45 segundos |
+
+Los puntajes de anomalía obtenidos coincidieron exactamente con los registrados durante las pruebas originales para los mismos casos de entrada.
+
+La validación confirma la reproducibilidad local del servicio de inferencia, la persistencia de resultados, la instrumentación de métricas, la construcción del servicio de entrenamiento y la ejecución de las pruebas automatizadas.
+
+No se repitió el ciclo completo de entrenamiento, la ejecución secuencial de los scripts experimentales ni el aprovisionamiento de infraestructura en Google Cloud. Los comandos de reprovisionamiento en una cuenta GCP diferente constituyen una guía de adaptación y no una ejecución adicional comprobada.
+
+Finalizada la validación, se eliminaron los contenedores y la red del entorno independiente, conservando el volumen de PostgreSQL con los resultados obtenidos.
